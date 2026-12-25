@@ -1,0 +1,19 @@
+# Frame extraction & dataset reader
+numpy>=1.24.0
+opencv-python>=4.8.0
+pillow>=10.0.0
+scipy>=1.10.0
+
+# LR degradation (scripts/degrade_redvideo.py)
+torch>=2.1.0
+av>=11.0.0
+
+# Perceptual metrics (scripts/evaluate_redvideo.py)
+pyiqa>=0.1.12
+
+# Text & face evaluation (scripts/evaluate_redvideo.py)
+insightface>=0.7.3
+onnxruntime-gpu>=1.16.0
+# Install PaddlePaddle (matching your CUDA version) and PaddleX:
+#   https://www.paddlepaddle.org.cn/en/install/quick
+# paddlex>=3.7.0

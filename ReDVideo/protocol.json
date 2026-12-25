@@ -1,0 +1,110 @@
+{
+  "version": "redvideo-v1.0",
+  "benchmark": "ReDVideo",
+  "paper": "ReSPoD: Region-Specialized On-Policy Distillation for Fine-Grained Video Super-Resolution (AAAI 2027)",
+  "scale": 4,
+  "source_videos": 150,
+  "total_frames": 28994,
+  "temporal_policy": {
+    "extent": "full_clip",
+    "frame_rate": "original (24-60 fps)",
+    "frame_count_range": [78, 457],
+    "duration_sec_range": [3.003, 10.767],
+    "scene_cuts": "all frames preserved; instance tracks reset at shot boundaries"
+  },
+  "spatial_policy": {
+    "normalization": "aspect-preserving area downsampling to long_side <= 1920, short_side <= 1080, width and height divisible by 4",
+    "hr_max_long_side": 1920,
+    "hr_max_short_side": 1080,
+    "orientation": {"landscape": 138, "portrait": 12},
+    "distribution_format": "lossless RGB24 FFV1 MKV decoded to 8-bit RGB PNG frames"
+  },
+  "lr_degradation": {
+    "origin": "paired LR synthesized from HR videos",
+    "pipeline": "RealBasicVSR second-order 4x degradation (fixed per-clip seed)",
+    "profile": "native_x4_standard",
+    "seed_formula": "int(sha256(f'ReDVideo_diag_deg:{clip_id}')[:8], 16)",
+    "stages": [
+      "stage1_blur", "stage1_resize", "stage1_noise", "stage1_jpeg", "stage1_video_compression",
+      "stage2_blur", "stage2_resize", "stage2_noise", "stage2_jpeg", "stage2_video_compression",
+      "final_4x_resize"
+    ]
+  },
+  "stratification": {
+    "tiers": {"low_540p": 50, "mid_720p": 40, "high_1080p": 60},
+    "focus": {"text": 60, "face": 60, "mixed": 30},
+    "primary_lr_size_bin": {"tiny": 75, "small": 75},
+    "text_lr_bins_px": {"below_target": [0, 6], "tiny": [6, 8], "small": [8, 16], "normal": [16, null]},
+    "face_lr_bins_px": {"below_target": [0, 12], "tiny": [12, 16], "small": [16, 32], "normal": [32, null]},
+    "bin_intervals": "lower-inclusive, upper-exclusive",
+    "valid_target_instances": {
+      "text": {"tiny": 9853, "small": 18056, "tiny_small_total": 27909, "normal": 3001},
+      "face": {"tiny": 15149, "small": 18085, "tiny_small_total": 33234, "normal": 7947}
+    }
+  },
+  "annotations": {
+    "coverage": "per-frame text and face annotations across all 28,994 frames",
+    "ignored_regions": "defocused, truncated, occluded, or ambiguous regions are marked ignore=true and excluded from scoring",
+    "shot_boundaries": "instance tracks restart at scene cuts"
+  },
+  "evaluation": {
+    "aggregation": {
+      "primary": "clip_macro",
+      "text_clips": 90,
+      "face_clips": 90,
+      "secondary": "instance_micro"
+    },
+    "evaluators": {
+      "ocr": {
+        "det_model": "PP-OCRv6_medium_det",
+        "rec_cjk_model": "PP-OCRv5_server_rec",
+        "rec_latin_model": "en_PP-OCRv5_mobile_rec",
+        "case_sensitive": true,
+        "crop_pad_ratio": 0.10,
+        "crop_min_pad_px": 2,
+        "spotting_iou_threshold": 0.5,
+        "ignore_overlap_threshold": 0.5,
+        "in_scope_min_lr_short_side_px": 6.0,
+        "sym_iou_threshold": 0.3
+      },
+      "face": {
+        "model": "insightface buffalo_l",
+        "det_size": [640, 640],
+        "det_thresh": 0.35,
+        "spotting_iou_threshold": 0.3,
+        "ignore_overlap_threshold": 0.5,
+        "in_scope_min_lr_height_px": 12.0,
+        "sym_iou_threshold": 0.3,
+        "lm_err_min_iod_hr_px": 2.0,
+        "roi_expand_scale": 1.3,
+        "roi_perceptual_size": 256
+      },
+      "perceptual": {
+        "library": "pyiqa",
+        "metrics": ["lpips", "dists"]
+      }
+    },
+    "metrics": {
+      "text": [
+        {"key": "ned_all",  "label": "NED-All",  "direction": "up"},
+        {"key": "ned_ts",   "label": "NED-TS",   "direction": "up"},
+        {"key": "exact",    "label": "Exact",    "direction": "up"},
+        {"key": "erasure",  "label": "Erasure",  "direction": "down", "definition": "GT-crop unreadable rate (empty prediction or 1-NED < 0.2)"},
+        {"key": "halluc",   "label": "Halluc.",  "direction": "down", "definition": "Full-frame spotting FDR at IoU=0.5 with in-scope filter (s>=6 LR px), HR-ref ignore, symmetric IoU>=0.3 and text union absorption"},
+        {"key": "text_tc",  "label": "TextTC",   "direction": "up",   "definition": "Adjacent tracked frame pairs with at least one non-empty OCR prediction, scored by 1-NED"},
+        {"key": "box_tc",   "label": "BoxTC",    "direction": "up",   "definition": "1 - min(1, 0.5 * d_center + 0.5 * d_size) over matched detections in the same track"},
+        {"key": "stroke_q", "label": "StrokeQ",  "direction": "up",   "definition": "Luminance gradient magnitude cosine similarity on tight GT text crops"}
+      ],
+      "face": [
+        {"key": "id_sim",    "label": "ID-Sim",     "direction": "up"},
+        {"key": "lm_err",    "label": "LM-Err",     "direction": "down", "definition": "Mean 5-point landmark L2 error normalized by GT inter-ocular distance (IOD >= 2 HR px)"},
+        {"key": "det_conf",  "label": "Det-Conf",   "direction": "up"},
+        {"key": "face_hall", "label": "Face-Hall.", "direction": "down", "definition": "Full-frame spotting FDR at IoU=0.3 with in-scope filter (h>=12 LR px), HR-ref ignore, and symmetric IoU>=0.3 absorption"},
+        {"key": "ts_recall", "label": "TS-Recall",  "direction": "up"},
+        {"key": "lpips_f",   "label": "LPIPS-F",    "direction": "down", "definition": "Across all valid GT face crops, each box expanded by 1.3x around its center and resized to 256x256"},
+        {"key": "dists_f",   "label": "DISTS-F",    "direction": "down", "definition": "Across all valid GT face crops, each box expanded by 1.3x around its center and resized to 256x256"},
+        {"key": "e_w",       "label": "E_w",        "direction": "down", "definition": "0.20*L1_Y + 0.40*(1 - SSIM_block) + 0.40*(1 - GradCos) on tight GT face crops"}
+      ]
+    }
+  }
+}
