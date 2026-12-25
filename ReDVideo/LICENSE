@@ -1,0 +1,26 @@
+ReDVideo Benchmark License & Terms of Use
+=========================================
+
+1. Dataset Media and Annotations (CC-BY-NC-4.0 — Non-Commercial Research Only)
+------------------------------------------------------------------------------
+The ReDVideo dataset (HR/LR videos, manifests, protocols, and annotations) is
+made available strictly for non-commercial academic research and educational
+purposes under the Creative Commons Attribution-NonCommercial 4.0 International
+License (CC-BY-NC-4.0): https://creativecommons.org/licenses/by-nc/4.0/.
+
+- All source videos were collected from publicly available online sources and
+  remain the copyright of their respective owners.
+- Users agree not to use this dataset for commercial purposes or for identifying
+  individuals depicted in the videos.
+- Takedown / Removal Notice: If you are a copyright holder or an individual
+  depicted in any clip and wish to request removal, please contact
+  zmcsa24010071@mail.ustc.edu.cn or xyfu@ustc.edu.cn with the clip ID
+  (ReDVideo_XXXX), and we will promptly remove the content.
+
+2. Software and Evaluation Scripts (Apache License 2.0)
+-------------------------------------------------------
+Copyright (c) 2027 Mingchen Zhong, Dong Li, Jie Huang, Xin Lu, Zihao Fan, Xueyang Fu
+
+The software and evaluation scripts under `scripts/` are released under the
+Apache License, Version 2.0 (see `../LICENSE` or
+https://www.apache.org/licenses/LICENSE-2.0).

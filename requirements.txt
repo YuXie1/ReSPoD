@@ -1,0 +1,8 @@
+torch>=2.1.0
+safetensors
+numpy
+opencv-python
+Pillow
+einops
+huggingface_hub
+PyYAML
